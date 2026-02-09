@@ -1,0 +1,74 @@
+name: PerformanceMonitor
+options:
+  bundleIdPrefix: com.alanfeng
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+targets:
+  PerformanceMonitor:
+    type: application
+    platform: macOS
+    sources:
+      - path: PerformanceMonitor
+        excludes:
+          - "**/*.entitlements"
+          - "Info.plist"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alanfeng.performance-monitor
+        PRODUCT_NAME: Performance Monitor
+        INFOPLIST_FILE: PerformanceMonitor/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_KEY_CFBundleDisplayName: "Performance Monitor"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_APP_SANDBOX: false
+        CODE_SIGN_IDENTITY: "Apple Development"
+        CODE_SIGN_ENTITLEMENTS: PerformanceMonitor/PerformanceMonitor.entitlements
+        DEVELOPMENT_TEAM: 9C7C49D28S
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        SWIFT_EMIT_LOC_STRINGS: true
+    dependencies:
+      - target: PerformanceMonitorWidgetExtension
+        embed: true
+
+  PerformanceMonitorWidgetExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: PerformanceMonitorWidget
+        excludes:
+          - "**/*.entitlements"
+          - "Info.plist"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alanfeng.performance-monitor.widget
+        PRODUCT_NAME: PerformanceMonitorWidget
+        INFOPLIST_FILE: PerformanceMonitorWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_KEY_CFBundleDisplayName: "Performance Monitor Widget"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_APP_SANDBOX: true
+        CODE_SIGN_IDENTITY: "Apple Development"
+        CODE_SIGN_ENTITLEMENTS: PerformanceMonitorWidget/PerformanceMonitorWidget.entitlements
+        DEVELOPMENT_TEAM: 9C7C49D28S
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+        SWIFT_EMIT_LOC_STRINGS: true
+        SKIP_INSTALL: true
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
