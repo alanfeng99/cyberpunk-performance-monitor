@@ -3,6 +3,7 @@ import SwiftUI
 struct StatsOverviewView: View {
     @ObservedObject var viewModel: MonitorViewModel
     @State private var isPurging = false
+    @State private var statusMessage: String?
 
     var body: some View {
         VStack(spacing: 10) {
@@ -48,17 +49,35 @@ struct StatsOverviewView: View {
             .buttonStyle(.borderedProminent)
             .tint(Theme.accentBlue)
             .disabled(isPurging)
+
+            if let statusMessage {
+                Text(statusMessage)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Theme.accentBlue)
+                    .transition(.opacity)
+            }
         }
         .padding(Theme.spacing)
+        .animation(.easeInOut(duration: 0.3), value: statusMessage)
     }
 
     private func purgeMemory() {
         isPurging = true
-        MemoryPurgeService.purge { success in
+        statusMessage = nil
+        MemoryPurgeService.purge { result in
             DispatchQueue.main.async {
                 isPurging = false
-                if success {
-                    viewModel.refresh()
+                viewModel.refresh()
+
+                if result.claudeProcessesKilled > 0 {
+                    statusMessage = "Killed \(result.claudeProcessesKilled) Claude processes"
+                } else if result.purgeSuccess {
+                    statusMessage = "Memory released"
+                }
+
+                // Auto-dismiss status after 4 seconds
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                    statusMessage = nil
                 }
             }
         }
