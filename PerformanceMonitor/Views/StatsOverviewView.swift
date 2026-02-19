@@ -5,6 +5,16 @@ struct StatsOverviewView: View {
     @State private var isPurging = false
     @State private var statusMessage: String?
 
+    private var claudeCPUDetail: String? {
+        guard let claude = viewModel.claudeUsage else { return nil }
+        return "Claude: \(Formatters.percentage(claude.totalCPU)) (\(claude.processCount) proc)"
+    }
+
+    private var claudeMemDetail: String? {
+        guard let claude = viewModel.claudeUsage else { return nil }
+        return "Claude: \(Formatters.bytes(claude.totalMemory)) (\(claude.processCount) proc)"
+    }
+
     var body: some View {
         VStack(spacing: 10) {
             StatCardView(
@@ -12,7 +22,8 @@ struct StatsOverviewView: View {
                 icon: "cpu",
                 value: Formatters.percentage(viewModel.stats.cpuUsage),
                 percentage: viewModel.stats.cpuUsage,
-                detail: nil
+                detail: nil,
+                claudeDetail: claudeCPUDetail
             )
 
             StatCardView(
@@ -20,7 +31,8 @@ struct StatsOverviewView: View {
                 icon: "memorychip",
                 value: Formatters.bytes(viewModel.stats.memoryUsed),
                 percentage: viewModel.stats.memoryUsagePercent,
-                detail: "\(Formatters.bytes(viewModel.stats.memoryFree)) free of \(Formatters.bytes(viewModel.stats.memoryTotal))"
+                detail: "\(Formatters.bytes(viewModel.stats.memoryFree)) free of \(Formatters.bytes(viewModel.stats.memoryTotal))",
+                claudeDetail: claudeMemDetail
             )
 
             StatCardView(
@@ -28,11 +40,12 @@ struct StatsOverviewView: View {
                 icon: "internaldrive",
                 value: Formatters.bytes(viewModel.stats.diskUsed),
                 percentage: viewModel.stats.diskUsagePercent,
-                detail: "\(Formatters.bytes(viewModel.stats.diskFree)) free of \(Formatters.bytes(viewModel.stats.diskTotal))"
+                detail: "\(Formatters.bytes(viewModel.stats.diskFree)) free of \(Formatters.bytes(viewModel.stats.diskTotal))",
+                claudeDetail: nil
             )
 
-            if let stale = viewModel.staleClaude {
-                StaleClaudeBanner(info: stale)
+            if let claude = viewModel.claudeUsage, claude.isStale {
+                StaleClaudeBanner(info: claude)
             }
 
             Button(action: purgeMemory) {
@@ -63,7 +76,7 @@ struct StatsOverviewView: View {
         }
         .padding(Theme.spacing)
         .animation(.easeInOut(duration: 0.3), value: statusMessage)
-        .animation(.easeInOut(duration: 0.3), value: viewModel.staleClaude != nil)
+        .animation(.easeInOut(duration: 0.3), value: viewModel.claudeUsage != nil)
     }
 
     private func purgeMemory() {
@@ -80,7 +93,6 @@ struct StatsOverviewView: View {
                     statusMessage = "Memory released"
                 }
 
-                // Auto-dismiss status after 4 seconds
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
                     statusMessage = nil
                 }
@@ -89,29 +101,22 @@ struct StatsOverviewView: View {
     }
 }
 
-// MARK: - Stat Card
+// MARK: - Stale Banner
 
 private struct StaleClaudeBanner: View {
-    let info: StaleClaudeInfo
+    let info: ClaudeResourceUsage
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 4) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                Text("\(info.processCount) stale Claude processes")
-                    .font(.system(size: 12, weight: .semibold))
-            }
-
-            HStack(spacing: 12) {
-                Label(Formatters.percentage(info.totalCPU), systemImage: "cpu")
-                Label(Formatters.bytes(info.totalMemory), systemImage: "memorychip")
-            }
-            .font(.system(size: 11, weight: .medium, design: .monospaced))
+        HStack(spacing: 4) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 11, weight: .semibold))
+            Text("\(info.processCount) stale processes — use Release Memory to clean up")
+                .font(.system(size: 11, weight: .medium))
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 8)
         .background(
             RoundedRectangle(cornerRadius: Theme.cornerRadius)
                 .fill(Color.orange.gradient)
@@ -119,12 +124,15 @@ private struct StaleClaudeBanner: View {
     }
 }
 
+// MARK: - Stat Card
+
 private struct StatCardView: View {
     let title: String
     let icon: String
     let value: String
     let percentage: Double
     let detail: String?
+    let claudeDetail: String?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -169,6 +177,12 @@ private struct StatCardView: View {
                     Text(detail)
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.tertiaryText)
+                }
+
+                if let claudeDetail {
+                    Text(claudeDetail)
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.purple)
                 }
             }
         }

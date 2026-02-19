@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 struct PurgeResult {
     let purgeSuccess: Bool
@@ -11,29 +12,12 @@ enum MemoryPurgeService {
             // Step 1: Kill stalled Claude CLI processes
             let killed = ProcessManager.killClaudeProcesses()
 
-            // Step 2: Run system memory purge
-            let script = """
-            do shell script "/usr/sbin/purge" with administrator privileges
-            """
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            process.arguments = ["-e", script]
+            // Step 2: Flush inactive memory via Mach API (no shell, no osascript)
+            var host = mach_host_self()
+            let purgeResult = vm_purgable_control(host, 0, VM_PURGABLE_PURGE_ALL, nil)
+            let success = killed > 0 || purgeResult == KERN_SUCCESS
 
-            let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = pipe
-
-            do {
-                try process.run()
-                process.waitUntilExit()
-                completion(PurgeResult(
-                    purgeSuccess: process.terminationStatus == 0,
-                    claudeProcessesKilled: killed
-                ))
-            } catch {
-                print("Purge failed: \(error)")
-                completion(PurgeResult(purgeSuccess: false, claudeProcessesKilled: killed))
-            }
+            completion(PurgeResult(purgeSuccess: success, claudeProcessesKilled: killed))
         }
     }
 }

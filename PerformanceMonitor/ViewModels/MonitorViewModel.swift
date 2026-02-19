@@ -7,7 +7,7 @@ final class MonitorViewModel: ObservableObject {
     @Published var stats: SystemStats = .empty
     @Published var runningApps: [AppProcessInfo] = []
     @Published var searchText = ""
-    @Published var staleClaude: StaleClaudeInfo?
+    @Published var claudeUsage: ClaudeResourceUsage?
 
     private let cpuMonitor = CPUMonitor()
     private let memoryMonitor = MemoryMonitor()
@@ -15,6 +15,7 @@ final class MonitorViewModel: ObservableObject {
     private let sharedStore = SharedStatsStore()
     private var timer: Timer?
     private var widgetTimer: Timer?
+    private var claudeUsageTask: Task<Void, Never>?
 
     init() {
         // Prime CPU monitor (first call returns 0, needs delta)
@@ -77,7 +78,18 @@ final class MonitorViewModel: ObservableObject {
         )
 
         refreshApps()
-        staleClaude = ProcessManager.detectStaleClaudeProcesses()
+        refreshClaudeUsage()
+    }
+
+    private func refreshClaudeUsage() {
+        guard claudeUsageTask == nil else { return }
+        claudeUsageTask = Task.detached { [weak self] in
+            let usage = ProcessManager.getAllClaudeUsage()
+            await MainActor.run { [weak self] in
+                self?.claudeUsage = usage
+                self?.claudeUsageTask = nil
+            }
+        }
     }
 
     func refreshApps() {
