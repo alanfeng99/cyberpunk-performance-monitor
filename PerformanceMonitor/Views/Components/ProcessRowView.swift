@@ -14,11 +14,11 @@ struct ProcessRowView: View {
     private var memoryColor: Color {
         switch memoryMB {
         case ..<200:
-            return .green
+            return Theme.safeGreen
         case 200..<500:
-            return .orange
+            return Theme.warningAmber
         default:
-            return .red
+            return Theme.alertRed
         }
     }
 
@@ -32,7 +32,7 @@ struct ProcessRowView: View {
                 } else {
                     Image(systemName: "app.fill")
                         .resizable()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             .frame(width: 28, height: 28)
@@ -43,12 +43,14 @@ struct ProcessRowView: View {
                 HStack(spacing: 4) {
                     Text(process.name)
                         .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Theme.primaryText)
                         .lineLimit(1)
 
                     if process.isActive {
                         Circle()
-                            .fill(.green)
+                            .fill(Theme.safeGreen)
                             .frame(width: 5, height: 5)
+                            .hudGlow(Theme.safeGreen, radius: 4)
                     }
                 }
 
@@ -65,14 +67,15 @@ struct ProcessRowView: View {
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(memoryColor)
 
-                // Mini memory bar
+                // Mini memory bar (continuous with glow — too small for segments)
                 GeometryReader { _ in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 1.5)
-                            .fill(Color.gray.opacity(0.12))
+                            .fill(Theme.surfaceBorder)
                         RoundedRectangle(cornerRadius: 1.5)
-                            .fill(memoryColor.opacity(0.6))
+                            .fill(memoryColor)
                             .frame(width: max(2, min(memoryMB / 10, 48)))
+                            .hudGlow(memoryColor, radius: 3)
                     }
                 }
                 .frame(width: 48, height: 3)
@@ -82,10 +85,16 @@ struct ProcessRowView: View {
         .padding(.horizontal, 4)
         .background(
             RoundedRectangle(cornerRadius: 6)
-                .fill(isHovered ? Color.gray.opacity(0.08) : .clear)
+                .fill(isHovered ? Theme.cyan.opacity(0.06) : .clear)
+        )
+        .overlay(
+            isHovered
+                ? RoundedRectangle(cornerRadius: 6)
+                    .stroke(Theme.cyan.opacity(0.2), lineWidth: 0.5)
+                : nil
         )
         .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) {
+            withAnimation(.easeInOut(duration: 0.2)) {
                 isHovered = hovering
             }
         }

@@ -17,7 +17,7 @@ struct PerformanceMonitorWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: StatsTimelineProvider()) { entry in
             WidgetEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(Theme.deepSpace, for: .widget)
         }
         .configurationDisplayName("System Monitor")
         .description("Monitor CPU, memory, and disk usage at a glance.")

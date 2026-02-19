@@ -4,24 +4,26 @@ struct UsageBarView: View {
     let percentage: Double
     let color: Color
 
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: Theme.barHeight / 2)
-                    .fill(Color.gray.opacity(0.15))
+    private let segmentCount = 20
 
-                RoundedRectangle(cornerRadius: Theme.barHeight / 2)
-                    .fill(
-                        LinearGradient(
-                            colors: [color.opacity(0.7), color],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<segmentCount, id: \.self) { index in
+                let threshold = Double(index + 1) / Double(segmentCount) * 100
+                let isFilled = percentage >= threshold - (100 / Double(segmentCount) / 2)
+
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(isFilled ? color : Theme.surfaceBorder)
+                    .overlay(
+                        isFilled
+                            ? RoundedRectangle(cornerRadius: 1)
+                                .stroke(color.opacity(0.3), lineWidth: 0.5)
+                            : nil
                     )
-                    .frame(width: max(0, geo.size.width * min(percentage, 100) / 100))
-                    .animation(.easeInOut(duration: 0.4), value: percentage)
             }
         }
         .frame(height: Theme.barHeight)
+        .hudGlow(color, radius: 4)
+        .animation(.easeInOut(duration: 0.4), value: percentage)
     }
 }

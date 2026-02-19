@@ -21,12 +21,13 @@ struct WidgetStatsView: View {
     private var smallView: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
-                Image(systemName: "speedometer")
+                Image(systemName: "hexagon")
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.blue)
-                Text("Monitor")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.cyan)
+                Text("MONITOR")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(Theme.cyan)
             }
 
             Spacer(minLength: 2)
@@ -55,8 +56,8 @@ struct WidgetStatsView: View {
             Spacer(minLength: 0)
 
             Text("Updated \(Formatters.relativeTime(stats.timestamp))")
-                .font(.system(size: 8))
-                .foregroundStyle(.quaternary)
+                .font(.system(size: 8, design: .monospaced))
+                .foregroundStyle(Theme.tertiaryText)
         }
         .padding(12)
     }
@@ -78,7 +79,7 @@ struct WidgetStatsView: View {
             )
 
             CircularGaugeView(
-                title: "Disk",
+                title: "DISK",
                 value: stats.diskUsagePercent,
                 color: barColor(stats.diskUsagePercent)
             )
@@ -89,26 +90,30 @@ struct WidgetStatsView: View {
                 Spacer(minLength: 0)
 
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("Memory")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(.secondary)
+                    Text("MEMORY")
+                        .font(.system(size: 8, weight: .bold, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(Theme.tertiaryText)
                     Text("\(Formatters.bytes(stats.memoryFree)) free")
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(Theme.cyan)
                 }
 
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("Disk")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(.secondary)
+                    Text("DISK")
+                        .font(.system(size: 8, weight: .bold, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(Theme.tertiaryText)
                     Text("\(Formatters.bytes(stats.diskFree)) free")
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(Theme.cyan)
                 }
 
                 Spacer(minLength: 0)
 
                 Text(Formatters.relativeTime(stats.timestamp))
-                    .font(.system(size: 8))
-                    .foregroundStyle(.quaternary)
+                    .font(.system(size: 8, design: .monospaced))
+                    .foregroundStyle(Theme.tertiaryText)
             }
         }
         .padding(14)
@@ -136,24 +141,20 @@ private struct WidgetBarRow: View {
 
             Text(label)
                 .font(.system(size: 9, weight: .bold, design: .monospaced))
+                .foregroundStyle(Theme.primaryText)
                 .frame(width: 24, alignment: .leading)
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.gray.opacity(0.15))
+                        .fill(Theme.surfaceBorder)
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(
-                            LinearGradient(
-                                colors: [color.opacity(0.6), color],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
+                        .fill(color)
                         .frame(width: geo.size.width * min(value, 100) / 100)
+                        .shadow(color: color.opacity(0.5), radius: 2)
                 }
             }
-            .frame(height: 5)
+            .frame(height: 4)
 
             Text(Formatters.percentageShort(value))
                 .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -173,24 +174,31 @@ private struct CircularGaugeView: View {
     var body: some View {
         VStack(spacing: 4) {
             ZStack {
+                // Background track
                 Circle()
-                    .stroke(Color.gray.opacity(0.12), lineWidth: 4.5)
+                    .stroke(Theme.surfaceBorder, lineWidth: 3.5)
 
+                // Glowing value arc
                 Circle()
                     .trim(from: 0, to: min(value, 100) / 100)
                     .stroke(
                         color,
-                        style: StrokeStyle(lineWidth: 4.5, lineCap: .round)
+                        style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
+                    .shadow(color: color.opacity(0.6), radius: 2)
+                    .shadow(color: color.opacity(0.3), radius: 4)
 
                 Text(Formatters.percentageShort(value))
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Theme.primaryText)
             }
             .frame(width: 48, height: 48)
 
             Text(title)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                .tracking(1)
+                .foregroundStyle(Theme.cyan)
                 .lineLimit(1)
                 .fixedSize()
         }

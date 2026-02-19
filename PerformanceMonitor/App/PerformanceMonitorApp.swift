@@ -30,10 +30,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let pop = NSPopover()
         pop.contentSize = NSSize(width: 360, height: 480)
         pop.behavior = .transient
-        pop.contentViewController = NSHostingController(
+        pop.appearance = NSAppearance(named: .darkAqua)
+
+        let hostingController = NSHostingController(
             rootView: MenuBarPopoverView(viewModel: viewModel)
                 .frame(width: 360, height: 480)
+                .background(Theme.deepSpace)
         )
+        hostingController.view.wantsLayer = true
+        hostingController.view.layer?.backgroundColor = NSColor(red: 0.039, green: 0.055, blue: 0.090, alpha: 1).cgColor
+
+        pop.contentViewController = hostingController
 
         statusItem = item
         popover = pop

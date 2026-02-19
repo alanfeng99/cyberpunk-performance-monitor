@@ -48,35 +48,74 @@ struct StatsOverviewView: View {
                 StaleClaudeBanner(info: claude)
             }
 
+            // HUD Release Memory button
             Button(action: purgeMemory) {
                 HStack(spacing: 6) {
                     if isPurging {
                         ProgressView()
                             .controlSize(.small)
+                            .colorScheme(.dark)
                     } else {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     }
-                    Text(isPurging ? "Releasing..." : "Release Memory")
-                        .font(.system(size: 13, weight: .medium))
+                    Text(isPurging ? "RELEASING..." : "RELEASE MEMORY")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .tracking(1.5)
                 }
+                .foregroundStyle(Theme.cyan)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 2)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                        .fill(Theme.surfaceDark)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                        .stroke(Theme.cyan.opacity(0.5), lineWidth: 1)
+                )
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.accentBlue)
+            .buttonStyle(.plain)
             .disabled(isPurging)
+
+            // HUD Clean Up Disk button
+            Button(action: openDiskCleanup) {
+                HStack(spacing: 6) {
+                    Image(systemName: "externaldrive.badge.minus")
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    Text("CLEAN UP DISK")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .tracking(1.5)
+                }
+                .foregroundStyle(Theme.cyan)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                        .fill(Theme.surfaceDark)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                        .stroke(Theme.cyan.opacity(0.5), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
 
             if let statusMessage {
                 Text(statusMessage)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Theme.accentBlue)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(Theme.cyan)
                     .transition(.opacity)
             }
         }
         .padding(Theme.spacing)
         .animation(.easeInOut(duration: 0.3), value: statusMessage)
         .animation(.easeInOut(duration: 0.3), value: viewModel.claudeUsage != nil)
+    }
+
+    private func openDiskCleanup() {
+        let url = URL(fileURLWithPath: "/Applications/DiskCleanupTool.app")
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 
     private func purgeMemory() {
@@ -111,16 +150,21 @@ private struct StaleClaudeBanner: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 11, weight: .semibold))
             Text("\(info.processCount) stale processes — use Release Memory to clean up")
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.warningAmber)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
         .background(
             RoundedRectangle(cornerRadius: Theme.cornerRadius)
-                .fill(Color.orange.gradient)
+                .fill(Theme.surfaceDark)
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                .stroke(Theme.warningAmber.opacity(0.4), lineWidth: 1)
+        )
+        .shadow(color: Theme.warningAmber.opacity(0.15), radius: 6)
     }
 }
 
@@ -134,25 +178,42 @@ private struct StatCardView: View {
     let detail: String?
     let claudeDetail: String?
 
+    private var color: Color {
+        Theme.statusColor(for: percentage)
+    }
+
     var body: some View {
         HStack(spacing: 12) {
-            // Circular gauge
+            // 4-layer HUD gauge
             ZStack {
-                Circle()
-                    .stroke(Color.gray.opacity(0.12), lineWidth: Theme.gaugeLineWidth)
+                // Layer 1: Tick marks ring
+                ForEach(0..<24, id: \.self) { tick in
+                    Rectangle()
+                        .fill(Theme.surfaceBorder)
+                        .frame(width: 1, height: 4)
+                        .offset(y: -(Theme.gaugeSize / 2 - 2))
+                        .rotationEffect(.degrees(Double(tick) * 15))
+                }
 
+                // Layer 2: Background track
+                Circle()
+                    .stroke(Theme.surfaceBorder, lineWidth: Theme.gaugeLineWidth)
+
+                // Layer 3: Glowing value arc
                 Circle()
                     .trim(from: 0, to: min(percentage, 100) / 100)
                     .stroke(
-                        Theme.statusColor(for: percentage),
+                        color,
                         style: StrokeStyle(lineWidth: Theme.gaugeLineWidth, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.5), value: percentage)
+                    .hudGlow(color, radius: 6)
+                    .animation(.easeInOut(duration: 0.6), value: percentage)
 
+                // Layer 4: Center icon
                 Image(systemName: icon)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.statusColor(for: percentage))
+                    .foregroundStyle(color)
             }
             .frame(width: Theme.gaugeSize, height: Theme.gaugeSize)
 
@@ -161,36 +222,33 @@ private struct StatCardView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Theme.primaryText)
                     Spacer()
                     Text(value)
                         .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundStyle(Theme.statusColor(for: percentage))
+                        .foregroundStyle(color)
+                        .hudGlow(color, radius: 4)
                 }
 
                 UsageBarView(
                     percentage: percentage,
-                    color: Theme.statusColor(for: percentage)
+                    color: color
                 )
 
                 if let detail {
                     Text(detail)
-                        .font(.system(size: 11))
+                        .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(Theme.tertiaryText)
                 }
 
                 if let claudeDetail {
                     Text(claudeDetail)
                         .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundStyle(.purple)
+                        .foregroundStyle(Theme.claudePurple)
                 }
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.cornerRadius)
-                .fill(Theme.cardBackground)
-                .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
-        )
+        .hudCard(glow: color)
     }
 }
