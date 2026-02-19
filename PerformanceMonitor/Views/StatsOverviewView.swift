@@ -31,6 +31,10 @@ struct StatsOverviewView: View {
                 detail: "\(Formatters.bytes(viewModel.stats.diskFree)) free of \(Formatters.bytes(viewModel.stats.diskTotal))"
             )
 
+            if let stale = viewModel.staleClaude {
+                StaleClaudeBanner(info: stale)
+            }
+
             Button(action: purgeMemory) {
                 HStack(spacing: 6) {
                     if isPurging {
@@ -59,6 +63,7 @@ struct StatsOverviewView: View {
         }
         .padding(Theme.spacing)
         .animation(.easeInOut(duration: 0.3), value: statusMessage)
+        .animation(.easeInOut(duration: 0.3), value: viewModel.staleClaude != nil)
     }
 
     private func purgeMemory() {
@@ -70,7 +75,7 @@ struct StatsOverviewView: View {
                 viewModel.refresh()
 
                 if result.claudeProcessesKilled > 0 {
-                    statusMessage = "Killed \(result.claudeProcessesKilled) Claude processes"
+                    statusMessage = "Killed \(result.claudeProcessesKilled) stale Claude processes"
                 } else if result.purgeSuccess {
                     statusMessage = "Memory released"
                 }
@@ -85,6 +90,34 @@ struct StatsOverviewView: View {
 }
 
 // MARK: - Stat Card
+
+private struct StaleClaudeBanner: View {
+    let info: StaleClaudeInfo
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 4) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("\(info.processCount) stale Claude processes")
+                    .font(.system(size: 12, weight: .semibold))
+            }
+
+            HStack(spacing: 12) {
+                Label(Formatters.percentage(info.totalCPU), systemImage: "cpu")
+                Label(Formatters.bytes(info.totalMemory), systemImage: "memorychip")
+            }
+            .font(.system(size: 11, weight: .medium, design: .monospaced))
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                .fill(Color.orange.gradient)
+        )
+    }
+}
 
 private struct StatCardView: View {
     let title: String

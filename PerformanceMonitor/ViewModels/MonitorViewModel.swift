@@ -7,6 +7,7 @@ final class MonitorViewModel: ObservableObject {
     @Published var stats: SystemStats = .empty
     @Published var runningApps: [AppProcessInfo] = []
     @Published var searchText = ""
+    @Published var staleClaude: StaleClaudeInfo?
 
     private let cpuMonitor = CPUMonitor()
     private let memoryMonitor = MemoryMonitor()
@@ -76,6 +77,7 @@ final class MonitorViewModel: ObservableObject {
         )
 
         refreshApps()
+        staleClaude = ProcessManager.detectStaleClaudeProcesses()
     }
 
     func refreshApps() {
