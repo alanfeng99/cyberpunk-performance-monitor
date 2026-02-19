@@ -14,7 +14,7 @@ struct AppProcessInfo: Identifiable, Hashable {
         self.id = app.processIdentifier
         self.name = app.localizedName ?? "Unknown"
         self.bundleIdentifier = app.bundleIdentifier
-        self.icon = app.icon
+        self.icon = AppIconCache.shared.icon(for: app)
         self.isActive = app.isActive
         self.isHidden = app.isHidden
         self.memoryUsage = Self.memoryForPID(app.processIdentifier)
@@ -34,5 +34,20 @@ struct AppProcessInfo: Identifiable, Hashable {
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
+    }
+}
+
+/// Caches app icons by bundle identifier to avoid repeatedly accessing
+/// other apps' bundles, which triggers macOS privacy prompts.
+final class AppIconCache {
+    static let shared = AppIconCache()
+    private var cache: [String: NSImage] = [:]
+
+    func icon(for app: NSRunningApplication) -> NSImage? {
+        guard let bundleID = app.bundleIdentifier else { return app.icon }
+        if let cached = cache[bundleID] { return cached }
+        let icon = app.icon
+        if let icon { cache[bundleID] = icon }
+        return icon
     }
 }
