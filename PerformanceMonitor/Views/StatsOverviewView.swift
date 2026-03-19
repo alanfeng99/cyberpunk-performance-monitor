@@ -5,14 +5,18 @@ struct StatsOverviewView: View {
     @State private var isPurging = false
     @State private var statusMessage: String?
 
+    private func claudeProcessSummary(_ claude: ClaudeResourceUsage) -> String {
+        "\(claude.topLevelProcessCount) top-level, \(claude.relatedProcessCount) related"
+    }
+
     private var claudeCPUDetail: String? {
         guard let claude = viewModel.claudeUsage else { return nil }
-        return "Claude: \(Formatters.percentage(claude.totalCPU)) (\(claude.processCount) proc)"
+        return "Claude: \(Formatters.percentage(claude.totalCPU)) (\(claudeProcessSummary(claude)))"
     }
 
     private var claudeMemDetail: String? {
         guard let claude = viewModel.claudeUsage else { return nil }
-        return "Claude: \(Formatters.bytes(claude.totalMemory)) (\(claude.processCount) proc)"
+        return "Claude: \(Formatters.bytes(claude.totalMemory)) (\(claudeProcessSummary(claude)))"
     }
 
     var body: some View {
@@ -149,7 +153,7 @@ private struct StaleClaudeBanner: View {
         HStack(spacing: 4) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 11, weight: .semibold))
-            Text("\(info.processCount) stale processes — use Release Memory to clean up")
+            Text("\(info.relatedProcessCount) related Claude processes include stale sessions — use Release Memory to clean up")
                 .font(.system(size: 11, weight: .medium, design: .monospaced))
         }
         .foregroundStyle(Theme.warningAmber)
