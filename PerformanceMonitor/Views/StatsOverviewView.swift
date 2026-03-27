@@ -6,6 +6,8 @@ struct StatsOverviewView: View {
     @State private var statusMessage: String?
     @State private var showDiskCleanupUnavailableAlert = false
 
+    private let versionText = BundleVersionInfo.currentDisplayString()
+
     private var claudeCPUDetail: String? {
         guard let claude = viewModel.claudeUsage else { return nil }
         return "Claude: \(Formatters.percentage(claude.totalCPU)) (\(claude.processCount) proc)"
@@ -101,6 +103,12 @@ struct StatsOverviewView: View {
                 )
             }
             .buttonStyle(.plain)
+
+            Text(versionText)
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundStyle(Theme.tertiaryText)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, 2)
 
             if let statusMessage {
                 Text(statusMessage)

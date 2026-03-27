@@ -43,8 +43,8 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         INFOPLIST_KEY_CFBundleDisplayName: "Performance Monitor"
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
-        MARKETING_VERSION: "1.0.2"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "1.0.3"
+        CURRENT_PROJECT_VERSION: "4"
         CODE_SIGN_STYLE: Automatic
         ENABLE_APP_SANDBOX: false
         CODE_SIGN_IDENTITY: "Apple Development"
@@ -73,8 +73,8 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         INFOPLIST_KEY_CFBundleDisplayName: "Performance Monitor Widget"
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
-        MARKETING_VERSION: "1.0.2"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "1.0.3"
+        CURRENT_PROJECT_VERSION: "4"
         CODE_SIGN_STYLE: Automatic
         ENABLE_APP_SANDBOX: true
         CODE_SIGN_IDENTITY: "Apple Development"
@@ -92,6 +92,7 @@ targets:
     platform: macOS
     sources:
       - path: PerformanceMonitorTests
+      - path: Shared/Extensions/BundleVersionInfo.swift
       - path: PerformanceMonitor/Services/DiskCleanupToolLauncher.swift
       - path: PerformanceMonitor/Services/DeepLinkValidator.swift
       - path: PerformanceMonitor/Services/ProcessManager.swift

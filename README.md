@@ -93,6 +93,9 @@ For a working local install:
 3. Build the app locally.
 4. Copy `Performance Monitor.app` into `/Applications`.
 5. Launch the app once before adding or testing the widget.
+6. If macOS blocks the first launch, go to `System Settings > Privacy & Security` and click `Open Anyway` for `Performance Monitor`.
+
+This project currently ships DMGs signed with a local Apple Development identity and **not notarized**, so the first launch on another Mac may require that manual `Open Anyway` step.
 
 If you only want to hack on the code, building from Xcode is enough. If you want the widget deep link to behave like a normal installed app, keep the signed build in `/Applications`.
 
@@ -116,6 +119,8 @@ cp -R "$(xcodebuild -scheme PerformanceMonitor -configuration Debug -showBuildSe
 # Launch it
 open -a "/Applications/Performance Monitor.app"
 ```
+
+If macOS warns that the app cannot be opened because it is from an unidentified or unverified developer, move it into `/Applications`, try launching it once, then go to `System Settings > Privacy & Security` and use `Open Anyway`.
 
 You can also open [`PerformanceMonitor.xcodeproj`](./PerformanceMonitor.xcodeproj) in Xcode and run the `PerformanceMonitor` scheme directly.
 

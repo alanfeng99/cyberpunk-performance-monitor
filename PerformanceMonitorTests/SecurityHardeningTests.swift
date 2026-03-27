@@ -1,6 +1,21 @@
 import XCTest
 
 final class SecurityHardeningTests: XCTestCase {
+    func testBundleVersionDisplayUsesMarketingAndBuildVersions() {
+        XCTAssertEqual(
+            BundleVersionInfo.displayString(shortVersion: "1.0.2", buildVersion: "3"),
+            "v1.0.2 (3)"
+        )
+        XCTAssertEqual(
+            BundleVersionInfo.displayString(shortVersion: "1.0.2", buildVersion: nil),
+            "v1.0.2"
+        )
+        XCTAssertEqual(
+            BundleVersionInfo.displayString(shortVersion: nil, buildVersion: "3"),
+            "Build 3"
+        )
+    }
+
     func testDiskCleanupToolRequiresTrustedBundleIdentifier() {
         XCTAssertTrue(
             DiskCleanupToolLauncher.isTrustedInstallation(
