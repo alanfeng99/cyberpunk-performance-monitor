@@ -23,6 +23,17 @@ The repository is named `cyberpunk-performance-monitor`, while the built app bun
   </tr>
 </table>
 
+## Why This Exists
+
+Most system monitors are either too heavyweight for quick menu bar checks, too generic to explain what Claude is doing, or disconnected from macOS widgets.
+
+This project is intentionally narrow:
+
+- It is **menu bar first**, so you can check system pressure without opening a full dashboard.
+- It is **Claude-aware**, so you can quickly tell whether CPU or memory pressure is coming from Claude-related process groups.
+- It is **local only**, using native macOS APIs instead of background agents or remote services.
+- It is **widget-friendly**, so the desktop widget can act as a quick entry point back into the menu bar HUD.
+
 ## Features
 
 - **Menu bar HUD**: A translucent popover with circular gauges and usage bars for CPU, memory, and disk.
@@ -71,6 +82,20 @@ Shared/
   - When the app is not running, the widget falls back to its own timeline refresh, scheduled every 15 minutes.
 - **Permissions**: Core monitoring itself does not require shell access, Accessibility, or `osascript`. App icon lookup and macOS policy checks are still subject to normal platform behavior.
 
+## Installation
+
+This repo is currently **source-first**. There is no packaged installer or notarized release flow documented in the repo yet.
+
+For a working local install:
+
+1. Install Xcode 15 or newer.
+2. Make sure you have an Apple Developer account available for signing the app, widget extension, and app group container.
+3. Build the app locally.
+4. Copy `Performance Monitor.app` into `/Applications`.
+5. Launch the app once before adding or testing the widget.
+
+If you only want to hack on the code, building from Xcode is enough. If you want the widget deep link to behave like a normal installed app, keep the signed build in `/Applications`.
+
 ## Build And Run
 
 The repo already includes a generated [`PerformanceMonitor.xcodeproj`](./PerformanceMonitor.xcodeproj). You only need XcodeGen if you change [`project.yml`](./project.yml).
@@ -102,12 +127,39 @@ You can also open [`PerformanceMonitor.xcodeproj`](./PerformanceMonitor.xcodepro
 - An Apple Developer account for signing the app, widget extension, and app group container
 - Optional: `/Applications/DiskCleanupTool.app` if you want the disk cleanup shortcut to do something
 
+## Known Limitations
+
+- **No release packaging workflow yet**: The documented install path is still local build plus local signing.
+- **Widget updates are best when the app is running**: Without the menu bar app pushing fresh data, widget refresh falls back to a slower 15-minute timeline.
+- **Widget deep linking depends on a healthy signed install**: Expired local provisioning profiles or multiple registered copies can break widget launch behavior.
+- **Claude detection is heuristic-based**: It currently identifies Claude by process path and process-group behavior, so future Claude packaging changes may require code updates.
+- **Process list is intentionally scoped**: It shows regular running apps, not every daemon, helper, or launch agent on the machine.
+- **Disk cleanup is external**: The `CLEAN UP DISK` button only opens `/Applications/DiskCleanupTool.app`; this repo does not implement disk cleanup itself.
+
 ## Troubleshooting
 
 - **The widget says the app cannot be opened**: Rebuild with `-allowProvisioningUpdates`, reinstall the app to `/Applications`, then remove and re-add the widget if needed. Local development provisioning profiles for the widget can expire.
 - **The widget looks stale**: Launch the menu bar app once. While the app is running, it refreshes the shared widget data every 30 seconds.
 - **The `CLEAN UP DISK` button does nothing**: Install `DiskCleanupTool.app` into `/Applications` or remove that integration from the UI.
 - **Widget deep link opens the wrong copy during development**: Keep the signed app in `/Applications` and avoid leaving multiple registered copies in `DerivedData` and `/Applications` at the same time.
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+If you are filing a bug, include:
+
+- macOS version
+- Xcode version
+- whether you ran the app from Xcode or from `/Applications`
+- whether the problem is in the menu bar app, the widget, or the deep link between them
+- screenshots or logs when available
+
+If you are sending a PR:
+
+- keep changes aligned with the current native SwiftUI/AppKit/Darwin approach
+- update [`project.yml`](./project.yml) if you change project structure, then regenerate [`PerformanceMonitor.xcodeproj`](./PerformanceMonitor.xcodeproj)
+- update this README when behavior, installation steps, or limitations change
 
 ## License
 
