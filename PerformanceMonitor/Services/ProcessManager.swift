@@ -1,6 +1,12 @@
 import AppKit
 import Darwin
 
+struct ClaudeProcessRecord {
+    let pid: pid_t
+    let pgid: pid_t
+    let isClaude: Bool
+}
+
 struct ClaudeResourceUsage {
     let processCount: Int
     let totalCPU: Double      // percentage (delta-based)
@@ -45,7 +51,7 @@ enum ProcessManager {
         guard let analysis = analyzeProcessGroups() else { return 0 }
 
         var killed = 0
-        for pid in analysis.stalePids {
+        for pid in analysis.staleClaudePids {
             if Darwin.kill(pid, SIGKILL) == 0 {
                 killed += 1
             }
@@ -66,7 +72,7 @@ enum ProcessManager {
         // Get RSS and CPU ticks for all processes in stale groups
         var totalRSS: UInt64 = 0
         var totalTicks: UInt64 = 0
-        for pid in analysis.stalePids {
+        for pid in analysis.staleClaudePids {
             var taskInfo = proc_taskinfo()
             let size = Int32(MemoryLayout<proc_taskinfo>.size)
             if proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &taskInfo, size) == size {
@@ -92,7 +98,7 @@ enum ProcessManager {
         prevSampleTime = now
 
         return StaleClaudeInfo(
-            processCount: analysis.stalePids.count,
+            processCount: analysis.staleClaudePids.count,
             totalCPU: cpuPercent,
             totalMemory: totalRSS
         )
@@ -103,13 +109,7 @@ enum ProcessManager {
     static func getAllClaudeUsage() -> ClaudeResourceUsage? {
         let allPids = listAllPids()
 
-        struct ProcRecord {
-            let pid: pid_t
-            let pgid: pid_t
-            let isClaude: Bool
-        }
-
-        var records: [ProcRecord] = []
+        var records: [ClaudeProcessRecord] = []
         records.reserveCapacity(allPids.count)
 
         for pid in allPids {
@@ -117,7 +117,7 @@ enum ProcessManager {
             let size = Int32(MemoryLayout<proc_bsdinfo>.size)
             guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { continue }
             let pgid = Int32(bitPattern: info.pbi_pgid)
-            records.append(ProcRecord(pid: pid, pgid: pgid, isClaude: isClaudeProcess(pid)))
+            records.append(ClaudeProcessRecord(pid: pid, pgid: pgid, isClaude: isClaudeProcess(pid)))
         }
 
         // Find all PGIDs that contain at least one claude process
@@ -176,7 +176,7 @@ enum ProcessManager {
     // MARK: - Private
 
     private struct GroupAnalysis {
-        let stalePids: [pid_t]
+        let staleClaudePids: [pid_t]
     }
 
     /// Single-pass analysis: enumerates all PIDs, finds claude processes,
@@ -184,13 +184,7 @@ enum ProcessManager {
     private static func analyzeProcessGroups() -> GroupAnalysis? {
         let allPids = listAllPids()
 
-        struct ProcRecord {
-            let pid: pid_t
-            let pgid: pid_t
-            let isClaude: Bool
-        }
-
-        var records: [ProcRecord] = []
+        var records: [ClaudeProcessRecord] = []
         records.reserveCapacity(allPids.count)
 
         for pid in allPids {
@@ -199,21 +193,12 @@ enum ProcessManager {
             guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { continue }
 
             let pgid = Int32(bitPattern: info.pbi_pgid)
-            records.append(ProcRecord(pid: pid, pgid: pgid, isClaude: isClaudeProcess(pid)))
+            records.append(ClaudeProcessRecord(pid: pid, pgid: pgid, isClaude: isClaudeProcess(pid)))
         }
 
-        // Count claude processes per PGID
-        var claudeCounts: [pid_t: Int] = [:]
-        for rec in records where rec.isClaude {
-            claudeCounts[rec.pgid, default: 0] += 1
-        }
-
-        let stalePgids = Set(claudeCounts.filter { $0.value > proliferationThreshold }.keys)
-        guard !stalePgids.isEmpty else { return nil }
-
-        // Collect ALL pids in stale groups (claude + children like MCP servers, node, uv)
-        let stalePids = records.filter { stalePgids.contains($0.pgid) }.map(\.pid)
-        return GroupAnalysis(stalePids: stalePids)
+        let staleClaudePids = staleClaudePIDsToKill(from: records)
+        guard !staleClaudePids.isEmpty else { return nil }
+        return GroupAnalysis(staleClaudePids: staleClaudePids)
     }
 
     private static func listAllPids() -> [pid_t] {
@@ -224,14 +209,44 @@ enum ProcessManager {
         return actual > 0 ? Array(pids.prefix(Int(actual))) : []
     }
 
-    /// Returns true if the process at `pid` is a Claude CLI process.
-    /// The CLI binary lives at ~/.local/share/claude/versions/<ver> and
-    /// the desktop app at /Applications/Claude.app/Contents/MacOS/Claude.
+    static func staleClaudePIDsToKill(
+        from records: [ClaudeProcessRecord],
+        threshold: Int = proliferationThreshold
+    ) -> [pid_t] {
+        var claudeCounts: [pid_t: Int] = [:]
+        for record in records where record.isClaude {
+            claudeCounts[record.pgid, default: 0] += 1
+        }
+
+        let stalePgids = Set(claudeCounts.filter { $0.value > threshold }.keys)
+        guard !stalePgids.isEmpty else { return [] }
+
+        return records
+            .filter { stalePgids.contains($0.pgid) && $0.isClaude }
+            .map(\.pid)
+    }
+
+    static func isClaudeExecutablePath(_ path: String, homeDirectory: String = NSHomeDirectory()) -> Bool {
+        let normalizedPath = (path as NSString).standardizingPath
+        let normalizedHome = (homeDirectory as NSString).standardizingPath
+        let cliRoot = (normalizedHome as NSString).appendingPathComponent(".local/share/claude/versions")
+        let cliPrefix = cliRoot + "/"
+        let systemClaudePath = "/Applications/Claude.app/Contents/MacOS/Claude"
+        let userClaudePath = (normalizedHome as NSString)
+            .appendingPathComponent("Applications/Claude.app/Contents/MacOS/Claude")
+
+        let isClaudeCLI = normalizedPath.hasPrefix(cliPrefix)
+            && (normalizedPath as NSString).lastPathComponent == "claude"
+        let isClaudeDesktop = normalizedPath == systemClaudePath || normalizedPath == userClaudePath
+        return isClaudeCLI || isClaudeDesktop
+    }
+
+    /// Returns true if the process at `pid` matches the supported Claude CLI or app paths.
     private static func isClaudeProcess(_ pid: pid_t) -> Bool {
         var pathBuffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
         let pathLen = proc_pidpath(pid, &pathBuffer, UInt32(pathBuffer.count))
         guard pathLen > 0 else { return false }
         let path = String(cString: pathBuffer)
-        return path.contains(".local/share/claude/") || path.hasSuffix("/MacOS/Claude")
+        return isClaudeExecutablePath(path)
     }
 }

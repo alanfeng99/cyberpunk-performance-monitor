@@ -13,7 +13,7 @@ enum MemoryPurgeService {
             let killed = ProcessManager.killClaudeProcesses()
 
             // Step 2: Flush inactive memory via Mach API (no shell, no osascript)
-            var host = mach_host_self()
+            let host = mach_host_self()
             let purgeResult = vm_purgable_control(host, 0, VM_PURGABLE_PURGE_ALL, nil)
             let success = killed > 0 || purgeResult == KERN_SUCCESS
 

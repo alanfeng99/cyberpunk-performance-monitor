@@ -54,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - URL Handling (widget tap)
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls where url.scheme == "perfmonitor" {
+        for url in urls where DeepLinkValidator.shouldHandle(url) {
             showPopover()
             break
         }

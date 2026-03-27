@@ -4,6 +4,7 @@ struct StatsOverviewView: View {
     @ObservedObject var viewModel: MonitorViewModel
     @State private var isPurging = false
     @State private var statusMessage: String?
+    @State private var showDiskCleanupUnavailableAlert = false
 
     private var claudeCPUDetail: String? {
         guard let claude = viewModel.claudeUsage else { return nil }
@@ -111,11 +112,20 @@ struct StatsOverviewView: View {
         .padding(Theme.spacing)
         .animation(.easeInOut(duration: 0.3), value: statusMessage)
         .animation(.easeInOut(duration: 0.3), value: viewModel.claudeUsage != nil)
+        .alert("Feature Unavailable", isPresented: $showDiskCleanupUnavailableAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("This feature is not available on this Mac.")
+        }
     }
 
     private func openDiskCleanup() {
-        let url = URL(fileURLWithPath: "/Applications/DiskCleanupTool.app")
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        DiskCleanupToolLauncher.openTrustedApplication { didOpen in
+            guard !didOpen else { return }
+            DispatchQueue.main.async {
+                showDiskCleanupUnavailableAlert = true
+            }
+        }
     }
 
     private func purgeMemory() {

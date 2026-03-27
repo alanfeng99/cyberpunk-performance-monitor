@@ -11,6 +11,20 @@ settings:
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
 
+schemes:
+  PerformanceMonitor:
+    build:
+      targets:
+        PerformanceMonitor: all
+        PerformanceMonitorWidgetExtension: all
+    test:
+      targets:
+        - PerformanceMonitorTests
+    run:
+      config: Debug
+    archive:
+      config: Release
+
 targets:
   PerformanceMonitor:
     type: application
@@ -72,3 +86,19 @@ targets:
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
+
+  PerformanceMonitorTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: PerformanceMonitorTests
+      - path: PerformanceMonitor/Services/DiskCleanupToolLauncher.swift
+      - path: PerformanceMonitor/Services/DeepLinkValidator.swift
+      - path: PerformanceMonitor/Services/ProcessManager.swift
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGNING_ALLOWED: false
+        CODE_SIGNING_REQUIRED: false
+        TEST_HOST: ""
+        BUNDLE_LOADER: ""
