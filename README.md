@@ -10,17 +10,18 @@ The repository is named `cyberpunk-performance-monitor`, while the built app bun
 
 ## Screenshots
 
-### Widget
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/94ce3276-965d-4fe8-ad4c-e68856840a77" alt="System Monitor widget" width="720" />
-</p>
-
-### Menu bar popover
-
-<p align="center">
-  <img src="./docs/images/menu-bar-popover.png" alt="System Monitor menu bar popover" width="420" />
-</p>
+<table>
+  <tr>
+    <td width="52%" align="center" valign="top">
+      <strong>Widget</strong><br /><br />
+      <img src="https://github.com/user-attachments/assets/94ce3276-965d-4fe8-ad4c-e68856840a77" alt="System Monitor widget" width="100%" />
+    </td>
+    <td width="48%" align="center" valign="top">
+      <strong>Menu bar popover</strong><br /><br />
+      <img src="./docs/images/menu-bar-popover.png" alt="System Monitor menu bar popover" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ## Features
 
