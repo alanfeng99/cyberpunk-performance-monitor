@@ -105,4 +105,17 @@ final class SecurityHardeningTests: XCTestCase {
             staleClaude.map(\.pid)
         )
     }
+
+    func testDiskUsageUsesReportedVolumeUsedSpaceWhenAvailable() {
+        XCTAssertEqual(
+            DiskMonitor.usage(
+                volumeUsedSpace: 12,
+                containerTotalSpace: 100,
+                containerFreeSpace: 20,
+                fileSystemTotal: 100,
+                fileSystemFree: 20
+            ).used,
+            12
+        )
+    }
 }

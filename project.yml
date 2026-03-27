@@ -92,6 +92,7 @@ targets:
     platform: macOS
     sources:
       - path: PerformanceMonitorTests
+      - path: Shared/Services/DiskMonitor.swift
       - path: Shared/Extensions/BundleVersionInfo.swift
       - path: PerformanceMonitor/Services/DiskCleanupToolLauncher.swift
       - path: PerformanceMonitor/Services/DeepLinkValidator.swift
