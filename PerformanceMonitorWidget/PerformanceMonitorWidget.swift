@@ -7,20 +7,20 @@ struct WidgetEntryView: View {
 
     var body: some View {
         WidgetStatsView(stats: entry.stats, family: family)
-            .widgetURL(URL(string: "perfmonitor://show"))
+            .widgetURL(URL(string: "cyberpunkperformancemonitor://show"))
     }
 }
 
 struct PerformanceMonitorWidget: Widget {
-    let kind = "PerformanceMonitorWidget"
+    let kind = "CyberpunkPerformanceMonitorWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: StatsTimelineProvider()) { entry in
             WidgetEntryView(entry: entry)
                 .containerBackground(Theme.deepSpace, for: .widget)
         }
-        .configurationDisplayName("System Monitor")
-        .description("Monitor CPU, memory, and disk usage at a glance.")
+        .configurationDisplayName("Cyberpunk Performance Monitor")
+        .description("Monitor CPU, memory, and disk pressure from a cyberpunk HUD.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

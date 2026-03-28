@@ -1,7 +1,7 @@
 import Foundation
 
 final class SharedStatsStore: Sendable {
-    private static let groupID = "group.com.alanfeng.performance-monitor"
+    private static let groupID = "group.com.alanfeng.cyberpunk-performance-monitor"
     private static let fileName = "latestStats.json"
 
     private var fileURL: URL? {
