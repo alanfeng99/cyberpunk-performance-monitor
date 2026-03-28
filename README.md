@@ -116,7 +116,7 @@ xcodegen generate
 xcodebuild -project CyberpunkPerformanceMonitor.xcodeproj -scheme CyberpunkPerformanceMonitor -configuration Debug build -allowProvisioningUpdates
 
 # Install the built app into /Applications
-BUILD_DIR="$(xcodebuild -project CyberpunkPerformanceMonitor.xcodeproj -scheme CyberpunkPerformanceMonitor -configuration Debug -showBuildSettings 2>/dev/null | awk '/ BUILT_PRODUCTS_DIR / { print $3 }')"
+BUILD_DIR="$(xcodebuild -project CyberpunkPerformanceMonitor.xcodeproj -scheme CyberpunkPerformanceMonitor -configuration Debug -showBuildSettings 2>/dev/null | awk '/ BUILT_PRODUCTS_DIR / { print $3; exit }')"
 cp -R "$BUILD_DIR/Cyberpunk Performance Monitor.app" "/Applications/Cyberpunk Performance Monitor.app"
 
 # Launch it
