@@ -64,21 +64,45 @@ final class DiskMonitor: Sendable {
         }
 
         guard result == 0 else { return nil }
+        return parseVolumeSpaceBuffer(buffer)
+    }
 
-        let total = decodeUInt64(from: buffer, offset: 4)
-        let free = decodeUInt64(from: buffer, offset: 12)
-        let used = decodeUInt64(from: buffer, offset: 20)
+    static func parseVolumeSpaceBuffer(_ buffer: [UInt8]) -> (used: UInt64, total: UInt64, free: UInt64)? {
+        var index = 0
+
+        guard decodeUInt32(from: buffer, index: &index) != nil else { return nil }
+
+        let total = decodeUInt64(from: buffer, index: &index)
+        let free = decodeUInt64(from: buffer, index: &index)
+        let used = decodeUInt64(from: buffer, index: &index)
 
         guard let total, let free, let used else { return nil }
         return (used: used, total: total, free: free)
     }
 
-    private static func decodeUInt64(from buffer: [UInt8], offset: Int) -> UInt64? {
-        let end = offset + MemoryLayout<UInt64>.size
+    private static func decodeUInt32(from buffer: [UInt8], index: inout Int) -> UInt32? {
+        let end = index + MemoryLayout<UInt32>.size
         guard buffer.count >= end else { return nil }
 
-        return buffer[offset..<end].withUnsafeBytes { bytes in
-            bytes.load(as: UInt64.self)
+        var value: UInt32 = 0
+        withUnsafeMutableBytes(of: &value) { destination in
+            destination.copyBytes(from: buffer[index..<end])
         }
+
+        index = end
+        return value
+    }
+
+    private static func decodeUInt64(from buffer: [UInt8], index: inout Int) -> UInt64? {
+        let end = index + MemoryLayout<UInt64>.size
+        guard buffer.count >= end else { return nil }
+
+        var value: UInt64 = 0
+        withUnsafeMutableBytes(of: &value) { destination in
+            destination.copyBytes(from: buffer[index..<end])
+        }
+
+        index = end
+        return value
     }
 }

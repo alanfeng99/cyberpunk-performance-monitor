@@ -118,4 +118,25 @@ final class SecurityHardeningTests: XCTestCase {
             12
         )
     }
+
+    func testDiskMonitorParsesVolumeSpaceBufferSequentially() {
+        var buffer = [UInt8]()
+        append(28, to: &buffer)
+        append(100, to: &buffer)
+        append(20, to: &buffer)
+        append(12, to: &buffer)
+
+        let parsed = DiskMonitor.parseVolumeSpaceBuffer(buffer)
+
+        XCTAssertEqual(parsed?.total, 100)
+        XCTAssertEqual(parsed?.free, 20)
+        XCTAssertEqual(parsed?.used, 12)
+    }
+
+    private func append<T: FixedWidthInteger>(_ value: T, to buffer: inout [UInt8]) {
+        var littleEndian = value.littleEndian
+        withUnsafeBytes(of: &littleEndian) { bytes in
+            buffer.append(contentsOf: bytes)
+        }
+    }
 }
