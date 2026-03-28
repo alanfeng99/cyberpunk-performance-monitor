@@ -5,7 +5,7 @@
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Performance Monitor</string>
+	<string>Cyberpunk Performance Monitor</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -20,9 +20,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.alanfeng.performance-monitor</string>
+			<string>com.alanfeng.cyberpunk-performance-monitor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>cyberpunkperformancemonitor</string>
 				<string>perfmonitor</string>
 			</array>
 		</dict>

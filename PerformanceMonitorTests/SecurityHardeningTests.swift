@@ -44,9 +44,12 @@ final class SecurityHardeningTests: XCTestCase {
     }
 
     func testDeepLinkValidatorOnlyAcceptsExpectedWidgetURL() {
+        XCTAssertTrue(DeepLinkValidator.shouldHandle(URL(string: "cyberpunkperformancemonitor://show")!))
+        XCTAssertTrue(DeepLinkValidator.shouldHandle(URL(string: "cyberpunkperformancemonitor://show/")!))
         XCTAssertTrue(DeepLinkValidator.shouldHandle(URL(string: "perfmonitor://show")!))
         XCTAssertTrue(DeepLinkValidator.shouldHandle(URL(string: "perfmonitor://show/")!))
 
+        XCTAssertFalse(DeepLinkValidator.shouldHandle(URL(string: "cyberpunkperformancemonitor://other")!))
         XCTAssertFalse(DeepLinkValidator.shouldHandle(URL(string: "perfmonitor://other")!))
         XCTAssertFalse(DeepLinkValidator.shouldHandle(URL(string: "perfmonitor://show/details")!))
         XCTAssertFalse(DeepLinkValidator.shouldHandle(URL(string: "https://example.com")!))

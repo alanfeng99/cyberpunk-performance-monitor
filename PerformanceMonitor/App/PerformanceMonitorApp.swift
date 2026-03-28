@@ -22,7 +22,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = item.button {
-            button.image = NSImage(systemSymbolName: "speedometer", accessibilityDescription: "Performance Monitor")
+            button.image = NSImage(
+                systemSymbolName: "speedometer",
+                accessibilityDescription: "Cyberpunk Performance Monitor"
+            )
             button.action = #selector(togglePopover)
             button.target = self
         }

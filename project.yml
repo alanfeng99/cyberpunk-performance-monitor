@@ -1,4 +1,4 @@
-name: PerformanceMonitor
+name: CyberpunkPerformanceMonitor
 options:
   bundleIdPrefix: com.alanfeng
   deploymentTarget:
@@ -12,11 +12,11 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
 
 schemes:
-  PerformanceMonitor:
+  CyberpunkPerformanceMonitor:
     build:
       targets:
-        PerformanceMonitor: all
-        PerformanceMonitorWidgetExtension: all
+        CyberpunkPerformanceMonitor: all
+        CyberpunkPerformanceMonitorWidgetExtension: all
     test:
       targets:
         - PerformanceMonitorTests
@@ -26,7 +26,7 @@ schemes:
       config: Release
 
 targets:
-  PerformanceMonitor:
+  CyberpunkPerformanceMonitor:
     type: application
     platform: macOS
     sources:
@@ -37,11 +37,11 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.alanfeng.performance-monitor
-        PRODUCT_NAME: Performance Monitor
+        PRODUCT_BUNDLE_IDENTIFIER: com.alanfeng.cyberpunk-performance-monitor
+        PRODUCT_NAME: Cyberpunk Performance Monitor
         INFOPLIST_FILE: PerformanceMonitor/Info.plist
         GENERATE_INFOPLIST_FILE: false
-        INFOPLIST_KEY_CFBundleDisplayName: "Performance Monitor"
+        INFOPLIST_KEY_CFBundleDisplayName: "Cyberpunk Performance Monitor"
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
         MARKETING_VERSION: "1.0.3"
         CURRENT_PROJECT_VERSION: "4"
@@ -53,10 +53,10 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
         SWIFT_EMIT_LOC_STRINGS: true
     dependencies:
-      - target: PerformanceMonitorWidgetExtension
+      - target: CyberpunkPerformanceMonitorWidgetExtension
         embed: true
 
-  PerformanceMonitorWidgetExtension:
+  CyberpunkPerformanceMonitorWidgetExtension:
     type: app-extension
     platform: macOS
     sources:
@@ -67,11 +67,11 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.alanfeng.performance-monitor.widget
-        PRODUCT_NAME: PerformanceMonitorWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.alanfeng.cyberpunk-performance-monitor.widget
+        PRODUCT_NAME: Cyberpunk Performance Monitor Widget
         INFOPLIST_FILE: PerformanceMonitorWidget/Info.plist
         GENERATE_INFOPLIST_FILE: false
-        INFOPLIST_KEY_CFBundleDisplayName: "Performance Monitor Widget"
+        INFOPLIST_KEY_CFBundleDisplayName: "Cyberpunk Performance Monitor Widget"
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
         MARKETING_VERSION: "1.0.3"
         CURRENT_PROJECT_VERSION: "4"
